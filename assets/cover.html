@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>MurmurBay — cover</title>
+<style>
+  :root {
+    --ink:#071922; --cream:#f4ecdc; --amber:#ffb268; --mint:#70e2d3; --coral:#ff776a; --lime:#b9e26c; --muted:#91acab;
+    --serif:"Noto Serif SC","NotoSerifSC-VF","Songti SC","STSong","SimSun",Georgia,serif;
+    --sans:"Noto Sans SC","NotoSansSC-VF","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    --mono:"JetBrains Mono","Fira Code",Consolas,monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; width:1280px; height:640px; overflow:hidden; background:var(--ink); color:var(--cream); font-family:var(--sans); }
+  body {
+    position:relative;
+    background:
+      radial-gradient(760px 520px at 85% 12%, rgba(40,137,145,.42), transparent 64%),
+      radial-gradient(540px 420px at 6% 90%, rgba(255,119,106,.12), transparent 64%),
+      linear-gradient(135deg,#071b24 0%,#06161e 55%,#041219 100%);
+  }
+  body::after {
+    content:""; position:absolute; inset:0; opacity:.06; mix-blend-mode:overlay; pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+  }
+  .top { position:absolute; left:64px; right:64px; top:46px; display:flex; align-items:center; justify-content:space-between; z-index:3; }
+  .brand { display:flex; align-items:center; gap:13px; }
+  .brand img { width:46px; height:46px; }
+  .brand b { display:block; font-family:var(--mono); font-size:15px; letter-spacing:.2em; }
+  .brand small { display:block; margin-top:3px; color:var(--muted); font-size:11px; letter-spacing:.22em; }
+  .top-note { font-family:var(--mono); font-size:11px; letter-spacing:.14em; color:#8eb0ae; }
+  .copy { position:absolute; left:64px; top:138px; width:760px; z-index:3; }
+  .eyebrow { display:flex; align-items:center; gap:12px; font-family:var(--mono); font-size:11px; letter-spacing:.17em; color:var(--mint); }
+  .eyebrow::before { content:""; width:32px; height:1px; background:var(--mint); opacity:.7; }
+  h1 { margin:22px 0 22px; font-family:var(--serif); font-weight:900; font-size:77px; line-height:1.08; letter-spacing:-.035em; }
+  h1 em { position:relative; display:inline-block; font-style:normal; color:var(--amber); }
+  h1 em::after { content:""; position:absolute; left:0; right:0; bottom:-8px; height:13px; opacity:.8; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C50 2,100 11,150 5 S250 2,298 7' fill='none' stroke='%23ffb268' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat; }
+  .lead { margin:0 0 28px; max-width:660px; font-size:18px; line-height:1.85; color:#c0d5d0; }
+  .tags { display:flex; flex-wrap:wrap; gap:8px; }
+  .tag { padding:8px 13px; border:1px solid rgba(220,238,230,.17); border-radius:99px; background:rgba(255,255,255,.025); font-size:12px; color:#c6dad5; }
+  .tag b { color:var(--amber); font-family:var(--mono); font-size:11px; margin-right:4px; }
+  .visual { position:absolute; right:34px; top:94px; width:420px; height:520px; z-index:2; }
+  .water { position:absolute; left:0; top:22px; width:410px; height:420px; border:1px solid rgba(111,224,211,.16); border-radius:50%; opacity:.85; background:radial-gradient(circle at 50% 46%, rgba(42,128,134,.32), rgba(6,28,37,.1) 62%, transparent 70%); box-shadow:0 0 0 26px rgba(111,224,211,.025), 0 0 0 54px rgba(111,224,211,.018); }
+  .water svg { width:100%; height:100%; display:block; overflow:visible; }
+  .verdict { position:absolute; left:18px; top:194px; width:342px; padding:25px 26px 22px; border-radius:22px; background:linear-gradient(145deg,#f6eedf,#e9dec9); color:#0c2229; transform:rotate(-4.2deg); box-shadow:0 28px 60px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.75); }
+  .verdict .vtop { display:flex; justify-content:space-between; align-items:center; font-family:var(--mono); font-size:9.5px; letter-spacing:.14em; color:rgba(12,34,41,.56); }
+  .verdict .stamp { display:grid; place-items:center; width:42px; height:42px; border:2px solid rgba(176,66,48,.66); border-radius:50%; color:#a33f30; font-family:var(--serif); font-size:8px; line-height:1.25; text-align:center; letter-spacing:.1em; transform:rotate(9deg); box-shadow:inset 0 0 0 3px rgba(176,66,48,.08); }
+  .verdict h2 { margin:2px 0 2px; font-family:var(--serif); font-size:82px; line-height:1.05; font-weight:900; letter-spacing:-.05em; }
+  .verdict .kick { margin:0 0 12px; font-size:14px; font-weight:700; color:#6a4c37; }
+  .verdict p { margin:0; padding-top:11px; border-top:1px solid rgba(12,34,41,.16); font-family:var(--serif); font-size:16px; line-height:1.6; font-weight:600; color:#263c43; }
+  .mini { position:absolute; right:-4px; top:36px; width:154px; padding:12px 13px; border-radius:14px; background:rgba(9,32,43,.92); border:1px solid rgba(111,224,211,.28); transform:rotate(5deg); box-shadow:0 16px 36px rgba(0,0,0,.35); }
+  .mini span { display:block; font-family:var(--mono); font-size:8px; letter-spacing:.1em; color:var(--mint); margin-bottom:6px; }
+  .mini b { font-family:var(--serif); font-size:27px; color:var(--amber); line-height:1; }
+  .mini small { display:block; margin-top:4px; font-size:9px; color:#a9c5c0; line-height:1.5; }
+  .foot-note { position:absolute; left:64px; bottom:34px; z-index:3; font-family:var(--mono); font-size:10px; letter-spacing:.1em; color:#7b9b9b; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand"><img src="./logo.svg" alt=""><div><b>MURMURBAY</b><small>呢喃湾</small></div></div>
+    <div class="top-note">OPEN SOURCE · MIT · ZERO RUNTIME DEPENDENCIES</div>
+  </div>
+  <div class="copy">
+    <div class="eyebrow">OPEN-SOURCE MULTI-AGENT SOCIAL SIMULATOR</div>
+    <h1>丢一句话进湾里，<br><em>看它被传成什么。</em></h1>
+    <p class="lead">十二位各怀心事的居民，用信任、利益和证据，把你的一句话传成一场风暴。</p>
+    <div class="tags">
+      <span class="tag"><b>12</b>位居民</span>
+      <span class="tag"><b>0</b>API Key 也能跑</span>
+      <span class="tag"><b>∞</b>块反事实石头</span>
+      <span class="tag"><b>LLM</b>可选配音</span>
+    </div>
+  </div>
+  <div class="visual" aria-hidden="true">
+    <div class="water">
+      <svg viewBox="0 0 400 400">
+        <circle cx="200" cy="200" r="156" fill="none" stroke="#70e2d3" stroke-opacity=".14" stroke-dasharray="2 8"/>
+        <circle cx="200" cy="200" r="112" fill="none" stroke="#70e2d3" stroke-opacity=".12"/>
+        <g stroke="#d7ebe5" stroke-opacity=".25" stroke-width="1">
+          <line x1="94" y1="140" x2="212" y2="94"/><line x1="212" y1="94" x2="302" y2="154"/><line x1="302" y1="154" x2="256" y2="262"/><line x1="256" y1="262" x2="120" y2="246"/><line x1="120" y1="246" x2="94" y2="140"/><line x1="212" y1="94" x2="256" y2="262"/><line x1="94" y1="140" x2="256" y2="262"/><line x1="302" y1="154" x2="120" y2="246"/>
+        </g>
+        <g font-family="Noto Sans SC, sans-serif" font-weight="700" font-size="12" text-anchor="middle">
+          <circle cx="94" cy="140" r="21" fill="#0b2731" stroke="#b9e26c" stroke-width="2.5"/><text x="94" y="145" fill="#b9e26c">顾</text>
+          <circle cx="212" cy="94" r="23" fill="#0b2731" stroke="#e8cf7a" stroke-width="2.5"/><text x="212" y="99" fill="#e8cf7a">唐</text>
+          <circle cx="302" cy="154" r="20" fill="#0b2731" stroke="#ff776a" stroke-width="2.5"/><text x="302" y="159" fill="#ff776a">林</text>
+          <circle cx="256" cy="262" r="22" fill="#0b2731" stroke="#70e2d3" stroke-width="2.5"/><text x="256" y="267" fill="#70e2d3">方</text>
+          <circle cx="120" cy="246" r="22" fill="#0b2731" stroke="#ff776a" stroke-width="2.5"/><text x="120" y="251" fill="#ff776a">周</text>
+        </g>
+      </svg>
+    </div>
+    <div class="verdict">
+      <div class="vtop"><span>VERDICT · DAY 07 / 07</span><span class="stamp">湾内<br>观察印</span></div>
+      <h2>罗生门</h2>
+      <div class="kick">每个人都握着真相的一角</div>
+      <p>“同一份材料，有人看见希望，有人看见镰刀。”</p>
+    </div>
+    <div class="mini"><span>TIDE REPORT / 潮位</span><b>70</b><small>/100 · 4 信 · 8 疑<br>裂痕指数 0.76</small></div>
+  </div>
+  <div class="foot-note">GITHUB.COM/SERENNITY007/MURMURBAY · OPEN SOURCE UNDER MIT</div>
+</body>
+</html>

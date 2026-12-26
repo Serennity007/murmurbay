@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MurmurBay · 呢喃湾 — 丢一句话进湾里，看它被传成什么</title>
+  <meta name="description" content="MurmurBay 是一个开源的多智能体舆论沙盘。丢一句话进去，十二位各怀心事的居民用信任、利益和证据把它传成一场风暴。零依赖本地引擎，可选 LLM 配音。">
+  <meta name="theme-color" content="#06171f">
+  <meta property="og:title" content="MurmurBay · 呢喃湾">
+  <meta property="og:description" content="丢一句话进湾里，看它被传成什么。12 位居民、7 天推演、0 API Key 可跑的多智能体舆论沙盘。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://serennity007.github.io/murmurbay/">
+  <meta property="og:image" content="https://serennity007.github.io/murmurbay/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://serennity007.github.io/murmurbay/">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#dashboard">跳到推演结果</a>
+
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a class="brand" href="./" aria-label="MurmurBay 首页">
+        <img src="./assets/logo.svg" width="38" height="38" alt="">
+        <span class="brand-text"><b>MURMURBAY</b><small>呢喃湾</small></span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#how-it-works">水面之下</a>
+        <a href="#stone-lab">反事实</a>
+        <a class="nav-github" href="https://github.com/Serennity007/murmurbay" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow hero-eyebrow"><span class="eyebrow-line"></span>OPEN-SOURCE MULTI-AGENT SOCIAL SIMULATOR</p>
+        <h1 id="hero-title">丢一句话进湾里，<br><span class="hero-accent">看它被传成什么。</span></h1>
+        <p class="hero-lead">十二位各怀心事的居民：有人靠它吃饭，有人靠它涨粉，有人只想等一个正式回应。你只负责扔下一句话，剩下的交给立场、利益和一点点运气。</p>
+        <ul class="hero-facts" aria-label="项目数字">
+          <li><b>12</b><span>位居民</span></li>
+          <li><b>7</b><span>天默认推演</span></li>
+          <li><b>0</b><span>运行时依赖</span></li>
+          <li><b>∞</b><span>块反事实石头</span></li>
+        </ul>
+      </div>
+
+      <aside class="tide-card" aria-label="当前推演摘要">
+        <div class="tide-head">
+          <span class="eyebrow">TIDE REPORT / 当前潮汐</span>
+          <span class="mono-tag" id="hero-seed">SEED 42</span>
+        </div>
+        <div class="tide-orbit">
+          <svg viewBox="0 0 240 240" aria-hidden="true">
+            <defs>
+              <clipPath id="tide-clip"><circle cx="120" cy="120" r="73"/></clipPath>
+            </defs>
+            <circle cx="120" cy="120" r="94" class="tide-ring-bg"></circle>
+            <circle cx="120" cy="120" r="94" class="tide-ring-fill" id="hero-ring-fill"></circle>
+            <circle cx="120" cy="120" r="73" class="tide-ring-inner"></circle>
+            <g clip-path="url(#tide-clip)" aria-hidden="true">
+              <path class="tide-wave tide-wave-a" d="M-120 145 Q-90 128 -60 145 T0 145 T60 145 T120 145 T180 145 T240 145 T300 145 T360 145 V260 H-120 Z"></path>
+              <path class="tide-wave tide-wave-b" d="M-120 164 Q-90 150 -60 164 T0 164 T60 164 T120 164 T180 164 T240 164 T300 164 T360 164 V260 H-120 Z"></path>
+              <path class="tide-wave tide-wave-c" d="M-120 184 Q-90 172 -60 184 T0 184 T60 184 T120 184 T180 184 T240 184 T300 184 T360 184 V260 H-120 Z"></path>
+            </g>
+            <circle cx="120" cy="120" r="100" class="tide-ticks"></circle>
+          </svg>
+          <div class="tide-number"><b id="hero-storm">70</b><span>/100 潮位</span></div>
+        </div>
+        <div class="tide-bottom">
+          <div class="tide-verdict"><b id="hero-verdict">罗生门</b><span id="hero-verdict-en">RASHOMON</span></div>
+          <p id="hero-summary-line">4 人相信 · 8 人质疑 · 7 天 · 66 条发言</p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="console-wrap" id="console" aria-label="写一句话，开始推演">
+      <div class="console">
+        <div class="console-head">
+          <label for="signal-input" class="console-label">DRAFT A RUMOR / 写一句会惹事的话</label>
+          <span class="char-count" id="char-count">0 / 280</span>
+        </div>
+        <textarea id="signal-input" maxlength="280" rows="2" spellcheck="false" placeholder="比如：星尘生物宣布，一针让记忆年轻十岁，三个月内上市。"></textarea>
+        <div class="prompt-row">
+          <div class="examples" id="example-chips" aria-label="灵感样本">
+            <span class="examples-label">没灵感？试试</span>
+            <button type="button" class="example-chip" data-example="memory-shot"><i>01</i>记忆针</button>
+            <button type="button" class="example-chip" data-example="autopods"><i>02</i>无人配送</button>
+            <button type="button" class="example-chip" data-example="four-day"><i>03</i>四天工作制</button>
+          </div>
+          <span class="detected-hint" id="detected-hint">自动识别：记忆针</span>
+        </div>
+        <div class="control-row">
+          <label class="control">
+            <span>场景</span>
+            <select id="scenario-select" aria-label="选择场景"></select>
+          </label>
+          <label class="control control-days">
+            <span>推演天数 <output id="days-value" for="days-range">7 天</output></span>
+            <input id="days-range" type="range" min="3" max="10" step="1" value="7">
+          </label>
+          <label class="control control-seed">
+            <span>随机种子</span>
+            <span class="seed-box">
+              <input id="seed-input" type="number" min="0" max="2147483646" step="1" value="42" inputmode="numeric" aria-label="随机种子">
+              <button type="button" id="dice-btn" class="dice-btn" title="换一个种子" aria-label="随机换一个种子">↻</button>
+            </span>
+          </label>
+          <label class="control control-stone">
+            <span>第 2 天扔石头</span>
+            <select id="intervention-select" aria-label="选择第 2 天的干预"></select>
+          </label>
+          <button type="button" class="run-btn" id="run-btn">
+            <span class="run-btn-text" id="run-btn-text">放生这句话</span>
+            <span class="run-btn-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+        <div class="console-foot">
+          <span class="engine-note"><i class="status-dot"></i><span id="engine-note-text">本地引擎就绪 · 同种子可复现 · 无需 API Key</span></span>
+          <label class="llm-field" id="llm-field" hidden>
+            <input type="checkbox" id="llm-toggle">
+            <span class="switch-ui" aria-hidden="true"></span>
+            <span>AI 为关键发言配音 <small id="llm-note"></small></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="dashboard" id="dashboard" aria-label="推演结果">
+      <div class="verdict-block">
+        <article class="verdict-paper" aria-labelledby="verdict-title">
+          <div class="verdict-top">
+            <span class="eyebrow dark" id="verdict-eyebrow">VERDICT · RASHOMON</span>
+            <span class="verdict-stamp" aria-hidden="true"><span>湾内<br>观察印</span></span>
+          </div>
+          <h2 id="verdict-title">罗生门</h2>
+          <p class="verdict-kicker" id="verdict-kicker">每个人都握着真相的一角</p>
+          <blockquote class="verdict-quote" id="verdict-quote"></blockquote>
+          <p class="verdict-summary" id="verdict-summary"></p>
+          <div class="verdict-actions">
+            <button type="button" class="paper-btn" id="btn-copy-md">复制田野报告</button>
+            <button type="button" class="paper-btn" id="btn-download-md">下载 Markdown</button>
+            <button type="button" class="paper-btn" id="btn-download-html">下载单文件 HTML</button>
+          </div>
+        </article>
+
+        <aside class="signal-card" aria-label="漂流瓶与当日指标">
+          <div class="signal-head">
+            <span class="eyebrow">THE SIGNAL / 漂流瓶</span>
+            <span class="run-id" id="run-id">#mb-00000000</span>
+          </div>
+          <p class="current-signal" id="current-signal"></p>
+          <div class="signal-meta" id="signal-meta"></div>
+          <div class="signal-stats">
+            <div class="mini-stat">
+              <span>DAY <b id="stat-day">07</b> 潮位</span>
+              <p><strong id="stat-storm">70</strong><small>/100</small></p>
+            </div>
+            <div class="mini-stat">
+              <span>信 / 望 / 疑</span>
+              <p class="stance-line"><strong class="c-lime" id="stat-support">4</strong><i>/</i><strong id="stat-undecided">0</strong><i>/</i><strong class="c-coral" id="stat-oppose">8</strong><small>人</small></p>
+            </div>
+            <div class="mini-stat">
+              <span>平均信度</span>
+              <p><strong id="stat-mean">0.399</strong><small id="stat-mean-delta">较首日 −12.7</small></p>
+            </div>
+            <div class="mini-stat">
+              <span>裂痕指数</span>
+              <p><strong id="stat-polar">0.76</strong><small id="stat-polar-note">高度撕裂</small></p>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="deck-grid" id="deck-grid">
+        <article class="panel network-panel" aria-labelledby="network-title">
+          <header class="panel-head">
+            <div>
+              <span class="eyebrow">01 / THE BAY</span>
+              <h3 id="network-title">回响水域</h3>
+            </div>
+            <div class="net-legend" aria-label="图例">
+              <span><i style="background:#b9e26c"></i>相信</span>
+              <span><i style="background:#e8cf7a"></i>摇摆</span>
+              <span><i style="background:#ff776a"></i>不信</span>
+              <span class="legend-note">圆越大，声量越大</span>
+            </div>
+          </header>
+          <div class="network-stage" id="network-stage">
+            <svg id="network-svg" role="group" aria-label="十二位居民的信任网络与当日信度"></svg>
+            <div class="node-tip" id="node-tip" aria-hidden="true"></div>
+          </div>
+          <div class="day-controls">
+            <div class="day-nav">
+              <button type="button" class="round-btn" id="day-prev" aria-label="前一天">←</button>
+              <button type="button" class="round-btn round-primary" id="day-play" aria-label="播放推演"><span id="play-icon" aria-hidden="true">▶</span></button>
+              <button type="button" class="round-btn" id="day-next" aria-label="后一天">→</button>
+              <div class="day-title">
+                <span class="mono-tag" id="day-pill">DAY 07 / 07</span>
+                <strong id="day-headline"></strong>
+              </div>
+              <span class="day-position" id="day-position"></span>
+            </div>
+            <div class="day-rail" id="day-rail" role="group" aria-label="选择推演天数"></div>
+          </div>
+        </article>
+
+        <article class="panel feed-panel" aria-labelledby="feed-title">
+          <header class="panel-head feed-head">
+            <div>
+              <span class="eyebrow">02 / DISPATCHES</span>
+              <h3 id="feed-title">湾内电报 <span class="h3-tag" id="feed-day-label">DAY 07</span></h3>
+            </div>
+            <div class="filter-tabs" id="filter-tabs" role="group" aria-label="按立场筛选">
+              <button type="button" data-tone="all" class="is-active" aria-pressed="true">全部</button>
+              <button type="button" data-tone="support" aria-pressed="false">相信</button>
+              <button type="button" data-tone="challenge" aria-pressed="false">质疑</button>
+              <button type="button" data-tone="mixed" aria-pressed="false">围观</button>
+            </div>
+          </header>
+          <div class="feed-scope-row">
+            <div class="feed-scope" id="feed-scope"></div>
+            <span class="feed-count" id="feed-count"></span>
+          </div>
+          <div class="feed-list" id="feed-list" tabindex="0" aria-live="polite" aria-label="当日发言列表"></div>
+        </article>
+      </div>
+
+      <div class="lower-grid">
+        <article class="panel tide-panel" aria-labelledby="tide-title">
+          <header class="panel-head">
+            <div>
+              <span class="eyebrow">03 / TIDE LOG</span>
+              <h3 id="tide-title">信念潮汐</h3>
+            </div>
+            <div class="chart-legend">
+              <span><i style="background:var(--amber)"></i>潮位 <b id="tide-now-heat">58</b></span>
+              <span><i class="dash" style="background:var(--mint)"></i>平均信度 <b id="tide-now-mean">0.46</b></span>
+            </div>
+          </header>
+          <div id="tide-chart" class="tide-chart"></div>
+          <p class="panel-note">实线是潮位，虚线是平均信度。点任意一天，可以回到那天的湾面。</p>
+        </article>
+
+        <article class="panel frames-panel" aria-labelledby="frames-title">
+          <header class="panel-head">
+            <div>
+              <span class="eyebrow">04 / NARRATIVES</span>
+              <h3 id="frames-title">叙事变种</h3>
+            </div>
+            <span class="head-note">按总回响排序</span>
+          </header>
+          <div id="frame-bars" class="frame-bars"></div>
+          <p class="panel-note">同一份材料，被不同的人装进了不同的故事。</p>
+        </article>
+      </div>
+
+      <section class="panel turns-panel" aria-labelledby="turns-title">
+        <header class="panel-head">
+          <div>
+            <span class="eyebrow">05 / TURNING POINTS</span>
+            <h3 id="turns-title">关键转折</h3>
+          </div>
+          <span class="head-note">哪几句话真的改变了潮向 · 点击回到当天</span>
+        </header>
+        <div class="turns-grid" id="turns-grid"></div>
+      </section>
+
+      <section class="panel stone-panel" id="stone-lab" aria-labelledby="stone-title">
+        <header class="panel-head stone-head">
+          <div>
+            <span class="eyebrow">06 / COUNTERFACTUAL</span>
+            <h3 id="stone-title">往湾里再扔一块石头</h3>
+            <p class="head-desc">保持这句话、这组居民和种子不变，只改第 2 天发生的一件事。看看潮水会怎么改道。</p>
+          </div>
+          <div class="stone-baseline"><span>原时间线判词</span><b id="baseline-verdict">罗生门</b></div>
+        </header>
+        <div class="stone-options" id="stone-options" role="group" aria-label="选择第 2 天的石头"></div>
+        <div class="compare-result" id="compare-result" aria-live="polite"></div>
+      </section>
+    </section>
+
+    <section class="how-section" id="how-it-works" aria-labelledby="how-title">
+      <div class="how-head">
+        <span class="eyebrow">UNDER THE HOOD / 水面之下</span>
+        <h2 id="how-title">没有剧本，<br>只有十二本各自打算盘的账。</h2>
+        <p>每个居民都有自己的声量、轻信度、易感性和利益相关度。他们先听自己信任的人，再决定今天开口、闭麦、追问，还是反水。你看到的不是一段写好的故事，而是一串被立场和关系推着走的选择。</p>
+      </div>
+      <div class="how-grid">
+        <article class="how-card">
+          <span class="how-num">01</span>
+          <h3>十二个人，不是十二个复读机</h3>
+          <p>局内人、调查记者、医生、带货主播、监管者、前员工、做空者、社区群主……每种身份都有自己的信源偏见和信任圈。同一句话，他们听见的重点完全不同。</p>
+        </article>
+        <article class="how-card">
+          <span class="how-num">02</span>
+          <h3>先听熟人，再开口</h3>
+          <p>每天注意力先衰减，再被新帖子重新抬起来。居民的信度按信任圈均值更新，同时受到“我已经信了多少”的惯性拉扯。所以立场会松动，但很难被一句话掰弯。</p>
+          <code>信度 ← 信度 + 易感性 × 0.19 × (信任圈均值 − 自己) + 噪声</code>
+        </article>
+        <article class="how-card">
+          <span class="how-num">03</span>
+          <h3>每句话都有代价，也有回声</h3>
+          <p>前员工会在某个深夜放出材料，创始人会挑时机开发布会，监管可能立案也可能背书，大V见风不对就删推荐。爆料、演示、核查按证据权重改写所有人的信度，潮位和裂痕随之变化。</p>
+        </article>
+        <article class="how-card">
+          <span class="how-num">04</span>
+          <h3>LLM 只负责“像个人”，不负责改命</h3>
+          <p>不接任何模型也能完整运行，而且同种子结果完全可复现。接通 OpenAI 兼容接口后，AI 只为关键发言配音；人物立场、事件触发和结局仍由本地状态机决定。</p>
+          <code>state → posts → verdict；LLM 仅重写 posts[].text</code>
+        </article>
+      </div>
+      <div class="how-foot">
+        <span><b>0</b> 运行时依赖</span>
+        <span><b>1</b> 条命令启动</span>
+        <span><b>∞</b> 个可种子化平行宇宙</span>
+        <a href="https://github.com/Serennity007/murmurbay#readme" target="_blank" rel="noopener">在 GitHub 读完整原理 <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="./assets/logo.svg" width="34" height="34" alt="">
+        <div><b>MURMURBAY</b><small>呢喃湾 · 开源多智能体舆论沙盘</small></div>
+      </div>
+      <p class="footer-note">所有公司、城市与居民均为虚构。它不是预测机器，是一面用来观察“一句话如何变形”的镜子。</p>
+      <div class="footer-links">
+        <a href="https://github.com/Serennity007/murmurbay" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/Serennity007/murmurbay#readme" target="_blank" rel="noopener">README</a>
+        <a href="https://github.com/Serennity007/murmurbay/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+{
+  "name": "murmurbay",
+  "version": "0.1.0",
+  "description": "One sentence in, a bay of self-interested AI residents out. A zero-dependency multi-agent social simulator with optional LLM voices.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "murmurbay": "bin/murmurbay.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "index.html",
+    "app.js",
+    "styles.css",
+    "server.js",
+    "assets",
+    "README.md",
+    "README.en.md",
+    "CONTRIBUTING.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node --test",
+    "smoke": "node scripts/smoke.js",
+    "check": "node --check server.js && node --check app.js && node --check bin/murmurbay.js && node --test"
+  },
+  "keywords": [
+    "multi-agent",
+    "agent-based-simulation",
+    "social-simulation",
+    "generative-agents",
+    "llm",
+    "simulation",
+    "visualization",
+    "zero-dependency"
+  ]
+}

@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
+coverage/
+dist/
+.tmp/
+playwright-report/
+test-results/
+*.local.json
