@@ -36,7 +36,7 @@ The core pack lives in [`src/scenarios.js`](src/scenarios.js). A complete pack n
 
    Each resident needs `id`, `name`, `handle`, `role`, `bio`, `belief` (0–1, where 1 means fully believes the claim is real/good), and optional `lines`. Handwritten lines make the biggest quality difference: write two or three in-character posts for each main action (`amplify`, `defend`, `demo`, `question`, `probe`, `debunk`, `attack`, `leak`, `rule`, `notice`, `endorse`, `mock`, `advice`).
 
-6. Register the pack in `SCENARIOS`, add its id to the auto-detection loop and make sure `tests/engine.test.js` covers either its detection or adds it to the all-scenarios matrix.
+6. Register the pack in `SCENARIOS`, add its id to the auto-detection loop and `scenarioSummaries()`, and make sure `tests/engine.test.js` covers its detection and includes it in the all-scenarios matrix. Featured packs also get an `.example-chip` in `index.html`.
 7. Run `npm test` and try at least three seeds in the UI or CLI to check that the verdicts aren't all identical. If every seed gives the same ending, adjust initial beliefs, trust or intervention weights in the pack before touching global mechanics.
 
 Shared fallback templates live in [`src/voices.js`](src/voices.js). If you want a new action, update `ACTION_META`, add templates, handle it in `decideAction` and in `src/engine.js` post-effect logic, and cover it with a test.

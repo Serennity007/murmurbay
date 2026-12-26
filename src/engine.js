@@ -10,7 +10,7 @@ import { ACTION_META, composePost } from './voices.js';
 import { clamp, computeLayout, hashString, mulberry32, round } from './layout.js';
 import { buildMarkdownReport, buildVerdict, describeDay } from './narratives.js';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 export const DEFAULT_DAYS = 7;
 export const MIN_DAYS = 3;
 export const MAX_DAYS = 10;
@@ -948,6 +948,118 @@ export function simulate(input = {}) {
   run.report = { markdown: buildMarkdownReport(run) };
 
   return run;
+}
+
+/**
+ * Run the same sentence across a range of seeds and aggregate the endings.
+ * By default the scanned window is centred on the input seed, so the current
+ * timeline is always one of the tiles. The engine stays fully local here:
+ * LLM voicing is never requested for a scan.
+ */
+export function scanSeeds(input = {}, options = {}) {
+  const raw = typeof input === 'string' ? { signal: input } : (input || {});
+  const base = normalizeOptions(raw);
+  const rawCount = Math.round(Number(options.count));
+  const count = clamp(Number.isFinite(rawCount) ? rawCount : 24, 4, 100);
+  const rawStart = options.startSeed == null || options.startSeed === '' ? NaN : Number(options.startSeed);
+  const startSeed = Number.isFinite(rawStart)
+    ? Math.max(0, Math.round(rawStart))
+    : Math.max(0, base.seed - Math.floor(count / 2) + 1);
+
+  const rows = [];
+  let scenarioMeta = null;
+  for (let index = 0; index < count; index += 1) {
+    const seed = (startSeed + index) % 2147483647;
+    const run = simulate({
+      signal: base.signal,
+      scenario: base.scenario,
+      days: base.days,
+      seed,
+      intervention: base.intervention
+    });
+    const last = run.days[run.days.length - 1].metrics;
+    if (!scenarioMeta) {
+      scenarioMeta = {
+        id: run.scenario.id,
+        label: run.scenario.label,
+        en: run.scenario.en,
+        badge: run.scenario.badge,
+        storyTitle: run.scenario.storyTitle
+      };
+    }
+    rows.push({
+      seed,
+      runId: run.id,
+      verdict: {
+        id: run.verdict.id,
+        title: run.verdict.title,
+        en: run.verdict.en,
+        kicker: run.verdict.kicker,
+        tone: run.verdict.tone
+      },
+      metrics: {
+        support: last.support,
+        undecided: last.undecided,
+        oppose: last.oppose,
+        mean: last.mean,
+        storm: last.storm,
+        peakStorm: run.verdict.stats.peakStorm,
+        polarization: last.polarization,
+        swingPoints: run.verdict.stats.swingPoints
+      },
+      flags: {
+        leaked: run.flags.leaked,
+        leakDay: run.flags.leakDay,
+        ruled: run.flags.ruled,
+        endorsed: run.flags.endorsed,
+        hypeFlipped: run.flags.hypeFlipped
+      },
+      posts: run.posts.length,
+      topSpreader: run.spreaders[0]?.handle || null
+    });
+  }
+
+  const verdictOrder = ['rashomon', 'boomerang', 'ebb', 'surge', 'grey', 'faded'];
+  const grouped = new Map();
+  for (const row of rows) {
+    const current = grouped.get(row.verdict.id) || {
+      id: row.verdict.id,
+      title: row.verdict.title,
+      en: row.verdict.en,
+      tone: row.verdict.tone,
+      count: 0,
+      seeds: []
+    };
+    current.count += 1;
+    current.seeds.push(row.seed);
+    grouped.set(row.verdict.id, current);
+  }
+  const verdicts = [...grouped.values()]
+    .map((item) => ({ ...item, share: round(item.count / count, 3) }))
+    .sort((a, b) => {
+      if (b.count !== a.count) return b.count - a.count;
+      return verdictOrder.indexOf(a.id) - verdictOrder.indexOf(b.id);
+    });
+
+  const average = (picker) => rows.reduce((sum, row) => sum + picker(row), 0) / count;
+  return {
+    count,
+    startSeed,
+    endSeed: rows[rows.length - 1].seed,
+    days: base.days,
+    signal: base.signal,
+    scenario: scenarioMeta,
+    intervention: { ...INTERVENTIONS[base.intervention] },
+    rows,
+    verdicts,
+    averages: {
+      storm: round(average((row) => row.metrics.storm), 1),
+      mean: round(average((row) => row.metrics.mean), 3),
+      support: round(average((row) => row.metrics.support), 2),
+      undecided: round(average((row) => row.metrics.undecided), 2),
+      oppose: round(average((row) => row.metrics.oppose), 2)
+    }
+  };
 }
 
 export function describeRun(run) {

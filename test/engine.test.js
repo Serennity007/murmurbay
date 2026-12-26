@@ -7,6 +7,7 @@ import {
   MAX_SIGNAL_LENGTH,
   MIN_DAYS,
   VERSION,
+  scanSeeds,
   simulate
 } from '../src/engine.js';
 import { SCENARIOS } from '../src/scenarios.js';
@@ -94,12 +95,13 @@ test('auto detection routes prompts to curated packs, and falls back to generic'
   assert.equal(simulate({ signal: MEMORY_SIGNAL }).scenario.id, 'memory-shot');
   assert.equal(simulate({ signal: '速达集团宣布：三个月内用无人配送车替换 3000 名骑手，配送费降一半。' }).scenario.id, 'autopods');
   assert.equal(simulate({ signal: '临江市宣布：下月起全城试点四天工作制，工资不变、周五不上班。' }).scenario.id, 'four-day');
+  assert.equal(simulate({ signal: '星图开源社区宣布：从下个版本起，所有 PR 和 Issue 都由 AI 维护者接管，五位核心维护者退出日常审核。' }).scenario.id, 'ai-maintainer');
   assert.equal(simulate({ signal: '我们小区决定把地下车库改成深夜自习室，业主群已经吵翻了。' }).scenario.id, 'generic');
   assert.equal(simulate({ signal: '速达集团发布新骑手制服', scenario: 'memory-shot' }).scenario.id, 'memory-shot');
 });
 
 test('every scenario and intervention runs cleanly with all posts filled', () => {
-  const scenarioIds = ['memory-shot', 'autopods', 'four-day', 'generic'];
+  const scenarioIds = ['memory-shot', 'autopods', 'four-day', 'ai-maintainer', 'generic'];
   const interventionIds = INTERVENTION_LIST.map((item) => item.id);
   assert.equal(interventionIds.length, 6);
   let runs = 0;
@@ -120,7 +122,7 @@ test('every scenario and intervention runs cleanly with all posts filled', () =>
       assert.ok(run.report.markdown.length > 1500);
     }
   }
-  assert.equal(runs, 24);
+  assert.equal(runs, 30);
 });
 
 test('custom signal is carried into generic posts without unfilled placeholders', () => {
@@ -187,4 +189,58 @@ test('intervention metadata is complete for UI and reports', () => {
     assert.ok(item.uiDesc.length > 4);
     assert.ok(item.mark);
   }
+});
+
+test('scanSeeds centers on the current seed and aggregates reproducible endings', () => {
+  const scan = scanSeeds({ signal: MEMORY_SIGNAL, seed: 42, days: 7 }, { count: 24 });
+  assert.equal(scan.count, 24);
+  assert.equal(scan.startSeed, 31);
+  assert.equal(scan.endSeed, 54);
+  assert.equal(scan.rows.length, 24);
+  assert.equal(scan.rows.some((row) => row.seed === 42), true, 'current seed is one of the tiles');
+  assert.equal(scan.scenario.id, 'memory-shot');
+  assert.equal(scan.verdicts.reduce((sum, item) => sum + item.count, 0), 24);
+  assert.ok(Math.abs(scan.verdicts.reduce((sum, item) => sum + item.share, 0) - 1) < 0.002);
+  assert.ok(scan.verdicts.length >= 2);
+  assert.equal(scan.verdicts.map((item) => item.title).join(',').length > 0, true);
+  for (const row of scan.rows) {
+    assert.ok(row.verdict.title.length >= 2);
+    assert.ok(row.metrics.support + row.metrics.undecided + row.metrics.oppose === 12);
+    assert.ok(row.metrics.storm >= 0 && row.metrics.storm <= 100);
+    assert.ok(row.runId.startsWith('mb-'));
+  }
+  assert.deepEqual(scan, scanSeeds({ signal: MEMORY_SIGNAL, seed: 42, days: 7 }, { count: 24 }));
+
+  const explicit = scanSeeds({ scenario: 'ai-maintainer', seed: 5, days: 5 }, { count: 8, startSeed: 1 });
+  assert.equal(explicit.startSeed, 1);
+  assert.equal(explicit.endSeed, 8);
+  assert.equal(explicit.rows.length, 8);
+  assert.equal(explicit.scenario.id, 'ai-maintainer');
+  assert.equal(explicit.days, 5);
+  assert.equal(scanSeeds({ seed: 42 }, { count: 999 }).count, 100);
+  assert.equal(scanSeeds({ seed: 42 }, { count: 1 }).count, 4);
+});
+
+test('the AI maintainer pack has its own residents, detection and a distinct seeded arc', () => {
+  const signal = '星图开源社区宣布：从下个版本起，所有 PR 和 Issue 都由 AI 维护者接管，五位核心维护者退出日常审核。';
+  const run = simulate({ signal, seed: 42, days: 7 });
+  assert.equal(run.scenario.id, 'ai-maintainer');
+  assert.equal(run.scenario.label, 'AI 维护者');
+  assert.equal(run.scenario.storyTitle, 'AI 接管了审核');
+  assert.deepEqual(run.agents.map((agent) => agent.name), ['陆原', '阿鲲', '纪然', '卢宁', '罗宾', '程墨', '阿梗', '顾清', '老白', '阿澈', '小鹿', '老秦']);
+  assert.equal(run.verdict.id, 'ebb');
+  assert.equal(run.verdict.title, '退潮');
+  assert.equal(run.days.at(-1).metrics.support, 1);
+  assert.equal(run.days.at(-1).metrics.oppose, 10);
+  assert.equal(run.flags.leaked, true);
+  assert.equal(run.flags.leakDay, 3);
+  assert.ok(run.posts.some((post) => post.agentId === 'whistleblower' && post.action === 'leak' && post.text.includes('37%')));
+  assert.ok(run.posts.some((post) => post.agentId === 'insider' && post.action === 'demo'));
+  assert.ok(run.posts.every((post) => !/[{}]/.test(post.text) && post.text.length > 8));
+  assert.ok(run.verdict.summary.includes('AI 接管了审核'));
+
+  const backed = simulate({ signal, seed: 7, days: 7, intervention: 'official_backing' });
+  const plain = simulate({ signal, seed: 7, days: 7 });
+  assert.notEqual(backed.id, plain.id);
+  assert.ok(backed.days.at(-1).metrics.mean > plain.days.at(-1).metrics.mean);
 });

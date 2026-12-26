@@ -1,7 +1,7 @@
 {
   "name": "murmurbay",
-  "version": "0.1.0",
-  "description": "One sentence in, a bay of self-interested AI residents out. A zero-dependency multi-agent social simulator with optional LLM voices.",
+  "version": "0.2.0",
+  "description": "One sentence in, a bay of self-interested AI residents out. A zero-dependency multi-agent social simulator with four scenario packs, parallel-universe seed scans, counterfactual stones and optional LLM voices.",
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -36,6 +36,7 @@
     "agent-based-simulation",
     "social-simulation",
     "generative-agents",
+    "open-source",
     "llm",
     "simulation",
     "visualization",

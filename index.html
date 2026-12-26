@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MurmurBay · 呢喃湾 — 丢一句话进湾里，看它被传成什么</title>
-  <meta name="description" content="MurmurBay 是一个开源的多智能体舆论沙盘。丢一句话进去，十二位各怀心事的居民用信任、利益和证据把它传成一场风暴。零依赖本地引擎，可选 LLM 配音。">
+  <meta name="description" content="MurmurBay 是一个开源的多智能体舆论沙盘。丢一句话进去，十二位各怀心事的居民用信任、利益和证据把它传成一场风暴。四套精选场景、24 条平行时间线、反事实石头、零依赖本地引擎，可选 LLM 配音。">
   <meta name="theme-color" content="#06171f">
   <meta property="og:title" content="MurmurBay · 呢喃湾">
-  <meta property="og:description" content="丢一句话进湾里，看它被传成什么。12 位居民、7 天推演、0 API Key 可跑的多智能体舆论沙盘。">
+  <meta property="og:description" content="丢一句话进湾里，看它被传成什么。12 位居民、4 套精选场景、24 条平行时间线、0 API Key 可跑的多智能体舆论沙盘。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://serennity007.github.io/murmurbay/">
   <meta property="og:image" content="https://serennity007.github.io/murmurbay/assets/og.png">
@@ -28,6 +28,7 @@
       <nav class="nav-links" aria-label="主导航">
         <a href="#how-it-works">水面之下</a>
         <a href="#stone-lab">反事实</a>
+        <a href="#parallel-bays">平行宇宙</a>
         <a class="nav-github" href="https://github.com/Serennity007/murmurbay" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
       </nav>
     </div>
@@ -89,6 +90,7 @@
             <button type="button" class="example-chip" data-example="memory-shot"><i>01</i>记忆针</button>
             <button type="button" class="example-chip" data-example="autopods"><i>02</i>无人配送</button>
             <button type="button" class="example-chip" data-example="four-day"><i>03</i>四天工作制</button>
+            <button type="button" class="example-chip" data-example="ai-maintainer"><i>04</i>AI 维护者</button>
           </div>
           <span class="detected-hint" id="detected-hint">自动识别：记忆针</span>
         </div>
@@ -279,6 +281,20 @@
         </header>
         <div class="stone-options" id="stone-options" role="group" aria-label="选择第 2 天的石头"></div>
         <div class="compare-result" id="compare-result" aria-live="polite"></div>
+      </section>
+
+      <section class="panel parallel-panel" id="parallel-bays" aria-labelledby="parallel-title">
+        <header class="panel-head parallel-head">
+          <div>
+            <span class="eyebrow">07 / PARALLEL BAYS</span>
+            <h3 id="parallel-title">平行湾宇宙</h3>
+            <p class="head-desc">同一个问题、同样的天数和石头，只换随机种子。每一格都是一条完整时间线，点任意一格跳进去。</p>
+          </div>
+          <div class="parallel-summary" id="parallel-summary" aria-label="判词分布"></div>
+        </header>
+        <div class="parallel-stack" id="parallel-stack" aria-hidden="true"></div>
+        <div class="universe-grid" id="universe-grid" role="group" aria-label="邻近种子的平行时间线"></div>
+        <p class="parallel-note" id="parallel-note"></p>
       </section>
     </section>
 

@@ -11,6 +11,7 @@ import {
   MAX_SIGNAL_LENGTH,
   MIN_DAYS,
   VERSION,
+  scanSeeds,
   simulate
 } from '../src/engine.js';
 import { SCENARIOS, scenarioSummaries } from '../src/scenarios.js';
@@ -29,6 +30,7 @@ MurmurBay · 呢喃湾 — 丢一句话进湾里，看它被传成什么。
   -d, --days <3-10>         推演天数，默认 ${DEFAULT_DAYS}
       --seed <整数>         随机种子，默认 ${DEFAULT_SEED}；同种子结果可复现
   -i, --intervention <id>   第 2 天扔一块石头：none（默认）、${Object.keys(INTERVENTIONS).filter((id) => id !== 'none').join('、')}
+      --scan <4-100>        额外扫描邻近种子（以当前种子为中心），打印判词分布
       --llm                 用 OpenAI 兼容接口为关键发言配音（需配置环境变量）
   -o, --out <file.html>     导出单文件田野报告（零外部资源，可直接打印）
       --json <file.json>    导出完整运行数据
@@ -42,6 +44,7 @@ MurmurBay · 呢喃湾 — 丢一句话进湾里，看它被传成什么。
   murmurbay "星尘生物宣布：一针让记忆年轻十岁，三个月内上市。" --seed 42 --out report.html
   murmurbay "速达集团宣布：三个月内用无人配送车替换 3000 名骑手，配送费降一半。" --intervention regulator_probe
   murmurbay --scenario four-day --llm --out report.html
+  murmurbay --seed 42 --scan 24
 
 LLM 配音（可选）
   export MURMURBAY_LLM_API_KEY="sk-..."        # Ollama 等本地服务可填任意非空值
@@ -53,6 +56,7 @@ LLM 配音（可选）
   memory-shot  记忆针
   autopods     无人配送
   four-day     四天工作制
+  ai-maintainer AI 维护者
   generic      任意一句话的自定义漂流瓶
 `;
 
@@ -69,6 +73,7 @@ function parseArgs(argv) {
     days: DEFAULT_DAYS,
     seed: DEFAULT_SEED,
     intervention: 'none',
+    scan: null,
     llm: false,
     out: null,
     json: null,
@@ -108,6 +113,9 @@ function parseArgs(argv) {
     } else if (arg === '-i' || arg === '--intervention') {
       options.intervention = need(i, arg);
       i += 1;
+    } else if (arg === '--scan') {
+      options.scan = Number(need(i, arg));
+      i += 1;
     } else if (arg === '-o' || arg === '--out') {
       options.out = need(i, arg);
       i += 1;
@@ -134,6 +142,9 @@ function validate(options) {
   if (!Number.isFinite(options.seed)) fail('--seed 必须是整数');
   options.seed = Math.abs(Math.trunc(options.seed)) % 2147483647;
   if (!INTERVENTIONS[options.intervention]) fail(`未知干预 ${options.intervention}`);
+  if (options.scan != null && (!Number.isInteger(options.scan) || options.scan < 4 || options.scan > 100)) {
+    fail('--scan 需要 4 到 100 之间的整数');
+  }
   if (options.open && !options.out) fail('--open 需要同时指定 --out <file.html>');
 }
 
@@ -187,7 +198,31 @@ function sparkline(values) {
   return values.map((value) => bars[Math.min(bars.length - 1, Math.floor(Math.max(0, Math.min(1, value)) * bars.length))]).join('');
 }
 
-function printSummary(run, options, color) {
+function toneColor(tone, c) {
+  if (tone === 'coral') return c.coral;
+  if (tone === 'gold') return c.amber;
+  if (tone === 'cyan') return c.mint;
+  if (tone === 'violet') return c.blue;
+  return c.dim;
+}
+
+function scanLines(scan, c) {
+  const lines = [];
+  lines.push(`  ${c.dim(`平行湾宇宙 · seed ${scan.startSeed}–${scan.endSeed} · ${scan.count} 条时间线`)}`);
+  const parts = scan.verdicts.map((verdict) => `${toneColor(verdict.tone, c)(verdict.title)} ${c.bold(String(verdict.count))} ${c.dim(`(${(verdict.share * 100).toFixed(1)}%)`)}`);
+  lines.push(`  ${parts.join('   ')}`);
+  for (let i = 0; i < scan.rows.length; i += 4) {
+    const chunk = scan.rows.slice(i, i + 4).map((row) => {
+      const current = row.seed === scan.currentSeed ? c.amber('*') : ' ';
+      return `${current}${c.dim(`#${String(row.seed).padStart(2, '0')}`)} ${toneColor(row.verdict.tone, c)(row.verdict.title)} ${c.dim(`${row.metrics.support}/${row.metrics.undecided}/${row.metrics.oppose}`)}`;
+    });
+    lines.push(`  ${chunk.join('   ')}`);
+  }
+  lines.push(`  ${c.dim(`平均潮位 ${scan.averages.storm} · 平均信度 ${scan.averages.mean.toFixed(3)} · 平均相信 ${scan.averages.support} 人 / 不信 ${scan.averages.oppose} 人 · * 当前种子`)}`);
+  return lines;
+}
+
+function printSummary(run, options, color, scan = null) {
   const c = makeColor(color);
   const last = run.days[run.days.length - 1].metrics;
   const out = [];
@@ -214,6 +249,10 @@ function printSummary(run, options, color) {
     const shift = `${point.meanShift >= 0 ? '+' : ''}${(point.meanShift * 100).toFixed(1)}`;
     out.push(`  ${c.mint(`D${String(point.day).padStart(2, '0')}`)} ${c.bold(point.name)} ${c.dim('@' + point.handle)} · ${point.actionLabel} ${c.dim(`· 信度 ${shift}`)}`);
     for (const line of wrapText(point.text, 80)) out.push(`     ${line}`);
+  }
+  if (scan) {
+    out.push('');
+    out.push(...scanLines(scan, c));
   }
   out.push('');
   out.push(`  ${c.dim('运行编号')} ${run.id}  ${c.dim('·')}  ${c.dim('LLM')} ${run.llm.used ? run.llm.model : 'offline'}`);
@@ -263,7 +302,7 @@ async function main() {
     console.log(VERSION);
     return;
   }
-  if (!options.signal && options.scenario === 'auto' && !options.out && !options.json && !options.llm) {
+  if (!options.signal && options.scenario === 'auto' && !options.out && !options.json && !options.llm && options.scan == null) {
     console.log(HELP.trim());
     return;
   }
@@ -276,6 +315,18 @@ async function main() {
     seed: options.seed,
     intervention: options.intervention
   });
+
+  let scan = null;
+  if (options.scan != null) {
+    scan = scanSeeds({
+      signal: run.signal,
+      scenario: run.scenario.id,
+      days: run.days.length,
+      seed: run.seed,
+      intervention: run.intervention.id
+    }, { count: options.scan });
+    scan.currentSeed = run.seed;
+  }
 
   if (options.llm) {
     const config = getLLMConfig();
@@ -313,7 +364,7 @@ async function main() {
   if (options.json) {
     await writeFileEnsured(options.json, `${JSON.stringify(run, null, 2)}\n`);
   }
-  if (!options.quiet) printSummary(run, options, options.color);
+  if (!options.quiet) printSummary(run, options, options.color, scan);
   if (options.open && options.out) openInBrowser(options.out);
 }
 

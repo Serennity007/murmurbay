@@ -2,6 +2,7 @@ import {
   INTERVENTION_LIST,
   INTERVENTIONS,
   MAX_SIGNAL_LENGTH,
+  scanSeeds,
   simulate
 } from './src/engine.js';
 import { SCENARIOS, resolveScenario, scenarioSummaries } from './src/scenarios.js';
@@ -20,6 +21,8 @@ const state = {
   run: null,
   baselineRun: null,
   comparison: null,
+  scan: null,
+  scanKey: null,
   displayDay: 1,
   playing: false,
   playTimer: null,
@@ -519,6 +522,24 @@ function jumpToTurn(day, agentId) {
   scrollToElement($('#deck-grid'), 82);
 }
 
+async function jumpToSeed(seed) {
+  if (!state.run || state.busy) return;
+  const current = state.run;
+  if (seed === current.seed) {
+    toast('你已经在这条时间线里。点其他格子换一个宇宙。', 'info');
+    return;
+  }
+  const ok = await executeRun({
+    signal: current.signal,
+    scenario: current.scenario.id,
+    days: current.days.length,
+    seed,
+    intervention: current.intervention.id,
+    llm: false
+  }, { animate: true, updateUrl: true });
+  if (ok) setTimeout(() => scrollToElement($('#dashboard'), 78), 80);
+}
+
 /* ───────────── network ───────────── */
 function beliefOnDay(agent, day) {
   const found = agent.history.find((item) => item.day === day);
@@ -993,6 +1014,46 @@ function renderCompare() {
     </div>`;
 }
 
+function renderScan() {
+  const run = state.run;
+  if (!run) return;
+  const key = [run.signal, run.scenario.id, run.days.length, run.seed, run.intervention.id].join('|');
+  if (!state.scan || state.scanKey !== key) {
+    const scan = scanSeeds({
+      signal: run.signal,
+      scenario: run.scenario.id,
+      days: run.days.length,
+      seed: run.seed,
+      intervention: run.intervention.id
+    }, { count: 24 });
+    state.scan = scan;
+    state.scanKey = key;
+  }
+  const scan = state.scan;
+  const summary = $('#parallel-summary');
+  const stack = $('#parallel-stack');
+  const grid = $('#universe-grid');
+  const note = $('#parallel-note');
+  if (!summary || !stack || !grid || !note) return;
+
+  summary.innerHTML = scan.verdicts.map((verdict) => (
+    `<span class="verdict-pill" data-verdict="${esc(verdict.id)}"><i></i>${esc(verdict.title)} <b>${verdict.count}</b><small>${Math.round(verdict.share * 100)}%</small></span>`
+  )).join('');
+  stack.innerHTML = scan.verdicts.map((verdict) => (
+    `<span class="parallel-segment" data-verdict="${esc(verdict.id)}" style="width:${(verdict.share * 100).toFixed(2)}%" title="${esc(verdict.title)} · ${verdict.count} 条时间线"></span>`
+  )).join('');
+  grid.innerHTML = scan.rows.map((row) => {
+    const current = row.seed === run.seed;
+    const aria = `种子 ${row.seed}：${row.verdict.title}，${row.metrics.support} 人相信，${row.metrics.oppose} 人不信，潮位 ${row.metrics.storm}${current ? '，当前时间线' : '，点击跳进这条时间线'}`;
+    return `<button type="button" class="universe-tile${current ? ' is-current' : ''}" data-verdict="${esc(row.verdict.id)}" data-seed="${row.seed}" aria-pressed="${current ? 'true' : 'false'}" aria-label="${esc(aria)}" title="种子 ${row.seed} · ${esc(row.verdict.title)} · ${row.metrics.support} 信 / ${row.metrics.oppose} 疑 · 潮位 ${row.metrics.storm}">
+      <span class="universe-top"><span class="universe-seed">SEED ${String(row.seed).padStart(2, '0')}</span></span>
+      <span class="universe-verdict">${esc(row.verdict.title)}</span>
+      <span class="universe-metrics"><span><b>${row.metrics.support}</b> 信</span><span><b>${row.metrics.oppose}</b> 疑</span><span class="universe-storm">潮 ${row.metrics.storm}</span></span>
+    </button>`;
+  }).join('');
+  note.textContent = `以当前种子 #${run.seed} 为中心，扫描 #${scan.startSeed}–#${scan.endSeed} 共 ${scan.count} 个种子。保持输入、场景、天数和第 2 天石头不变，只换种子；平均潮位 ${scan.averages.storm}，平均信度 ${scan.averages.mean.toFixed(3)}，平均 ${scan.averages.support} 人相信 / ${scan.averages.oppose} 人不信。${run.llm?.used ? ' 平行宇宙只跑本地引擎，不消耗 LLM 额度。' : ''}`;
+}
+
 /* ───────────── main render ───────────── */
 function renderVerdict() {
   const run = state.run;
@@ -1045,6 +1106,7 @@ function renderAll() {
   renderTurns();
   renderStones();
   renderCompare();
+  renderScan();
 }
 
 function updateDayUI() {
@@ -1128,7 +1190,7 @@ function bindEvents() {
 
   $('#scenario-select').addEventListener('change', (event) => {
     const value = event.target.value;
-    const curatedDefaults = ['memory-shot', 'autopods', 'four-day', 'generic'].map((id) => SCENARIOS[id].defaultSignal);
+    const curatedDefaults = Object.values(SCENARIOS).map((scenario) => scenario.defaultSignal);
     const current = input.value.trim();
     if (value !== 'auto' && SCENARIOS[value] && (!current || curatedDefaults.includes(current))) {
       input.value = SCENARIOS[value].defaultSignal;
@@ -1240,6 +1302,10 @@ function bindEvents() {
   });
   $('#compare-result').addEventListener('click', (event) => {
     if (event.target.closest('[data-action="restore-baseline"]')) restoreBaseline();
+  });
+  $('#universe-grid').addEventListener('click', (event) => {
+    const tile = event.target.closest('[data-seed]');
+    if (tile) jumpToSeed(Number(tile.dataset.seed));
   });
 
   // reports

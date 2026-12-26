@@ -742,6 +742,212 @@ const fourDayAgents = [
   }
 ];
 
+const openSourceAgents = [
+  {
+    id: 'insider',
+    name: '陆原',
+    handle: '陆原_星图',
+    role: '星图开源社区发起人',
+    bio: '写了第一行代码，也写了下个版本的维护者交接公告。相信自动化是开源唯一的规模化出路。',
+    belief: 0.96,
+    lines: {
+      amplify: [
+        '下个版本起，星图的所有 PR 和 Issue 交给 AI 维护者。它不睡觉，不站队，也不会被凌晨三点的 ping 吵醒。',
+        '有人说我们五个要跑路。准确地说，是把审核从人的日程表里拿出来，交给一套可审计的流程。'
+      ],
+      demo: [
+        '我们把过去三年的 12,000 个 PR 重新跑了一遍：平均响应 11 秒，合并准确率 98.2%。报告公开，欢迎挑刺。'
+      ],
+      defend: [
+        '误判率？任何审核都有。人类维护者也会看漏，区别是我们把每一次判断都留了日志。',
+        '审核权没有消失，它只是从五个人的收件箱，搬进了一条每个人都能查的流水线。'
+      ],
+      question: ['今天不吵了，去看公开的回放日志，里面有每一次拒绝的理由。']
+    }
+  },
+  {
+    id: 'hype',
+    name: '阿鲲',
+    handle: '阿鲲聊开源',
+    role: '开源科技博主',
+    bio: '能把一行 release note 讲成行业分水岭。口头禅是“开源的下一个十年”。',
+    belief: 0.66,
+    lines: {
+      amplify: [
+        '24 小时自动 review、11 秒合并、维护者终于不用靠爱发电——开源的下一个时代来了！',
+        '以后提 PR 再也不用说“求求 maintainer 看看”，AI 维护者全天候在线。'
+      ],
+      attack: ['等等，37% 的误判？那我昨天夸早了。先把回放记录看完再吹。'],
+      question: ['不是，贡献者协议改没改？改代码可以自动，改规则总得让人投票吧。'],
+      mock: ['建议星图出个周边：印着“LGTM（AI 说的）”的马克杯。']
+    }
+  },
+  {
+    id: 'journalist',
+    name: '纪然',
+    handle: '纪然在现场',
+    role: '开源生态记者',
+    bio: '擅长把治理备忘录翻到附件，再拿去问当事人。报道里出现最多的句子是“截至发稿”。',
+    belief: 0.42,
+    lines: {
+      question: [
+        '三个问题：贡献者协议允许把审核权交给模型吗？37% 的跨模块误判谁来兜底？五位核心维护者到底看到了什么？'
+      ],
+      probe: [
+        '我拿到了内部回放：37% 的跨模块补丁被审核器判成无关改动，治理委员会没有投票就通过了接管方案。邮件和提交记录对得上。'
+      ],
+      debunk: ['把审核权交给模型之前，至少先让社区投个票。现在这叫先上车、后补票。']
+    }
+  },
+  {
+    id: 'regulator',
+    name: '卢宁',
+    handle: '卢宁_基金会',
+    role: '开源基金会治理专员',
+    bio: '不站队，只翻章程。最怕看到“先上线，后补票”，也最怕一个社区连投票链接都找不到。',
+    belief: 0.44,
+    lines: {
+      notice: [
+        '已关注到星图社区维护者变更。仓库权限、贡献者协议与审核规则的重大调整，应按章程提交治理委员会审议。'
+      ],
+      rule: [
+        '经初步核查，星图 AI 维护者接管方案未完成章程规定的表决程序。现要求暂停全面切换，补充投票与申诉渠道。'
+      ],
+      endorse: [
+        '经复核，星图已完成治理委员会表决与贡献者协议修订，AI 审核流程可按新版章程分阶段上线。'
+      ],
+      advice: ['提醒贡献者：对自动审核结果有异议的，可依据新版申诉条款要求人工复核。']
+    }
+  },
+  {
+    id: 'contrarian',
+    name: '罗宾',
+    handle: '罗宾看空星图',
+    role: '竞品公司开发者关系负责人',
+    bio: '主张商业公司不该同时控制社区基础设施和审核权。每句话都像在替竞品打广告，但不一定错。',
+    belief: 0.26,
+    lines: {
+      attack: [
+        '一家商业公司把社区基础设施的审核权交给自己的模型，这不叫自动化，这叫把门锁换了还说是为了你好。',
+        '如果 37% 的误判是真的，这个方案就不该上线，应该回滚。'
+      ],
+      question: ['问个直接的：模型是谁训练的，审核日志归谁，出了事故谁赔？'],
+      mock: ['建议改名叫“自动合并不负责”。'],
+      debunk: ['“可审计”的前提是有人能看懂日志。现在连审核器自己都说不清为什么拒那份补丁。']
+    }
+  },
+  {
+    id: 'expert',
+    name: '程墨',
+    handle: '程墨修bug',
+    role: '编译器工程师 / 前核心贡献者',
+    bio: '修了七年跨模块 bug。只关心 AI 审核能不能看懂 ABI 兼容、回滚路径和许可证头。',
+    belief: 0.34,
+    lines: {
+      question: [
+        '跨模块补丁、ABI 兼容、许可证头，这些不是 commit message 写得清楚就能审的。误判率 37%，谁来复现？'
+      ],
+      debunk: ['如果一份补丁改了三个模块，审核器只看了 diff 的第一屏，那它不是维护者，是骰子。'],
+      advice: ['贡献者们，先别急着删 fork。把失败案例留档，按章程提案。'],
+      amplify: ['如果人工复核通道真的能在 24 小时内响应，我愿意回来贡献测试。']
+    }
+  },
+  {
+    id: 'wildcard',
+    name: '阿梗',
+    handle: '阿梗写段子',
+    role: '程序员段子手',
+    bio: '擅长把一篇 RFC 改写成三句顺口溜，传播效果比原文好。',
+    belief: 0.5,
+    lines: {
+      mock: [
+        '建议给 AI 维护者发工牌，职位写“背锅侠（无社保）”。',
+        '以后 PR 被拒，是不是要写一封邮件给显卡？',
+        '开源新三件套：AI 审 PR、AI 回 issue、人类负责道歉。'
+      ],
+      amplify: ['只有我觉得 11 秒收到 review 很爽吗？哪怕被拒也死得明明白白。'],
+      attack: ['不是，37% 的误判率也能全量上线？这要是在游戏里，早被差评退款了。']
+    }
+  },
+  {
+    id: 'ethical',
+    name: '顾清',
+    handle: '顾清聊许可',
+    role: '开源治理研究者',
+    bio: '研究“谁拥有仓库，谁拥有劳动”。问题总比答案多。',
+    belief: 0.3,
+    lines: {
+      question: [
+        '一个容易被忽略的问题：维护者的劳动被写进了代码，决策权却能被一条公告收回。开源到底属于谁？'
+      ],
+      debunk: ['把五个人的审核权交给不具名的模型，却说这是“去中心化”，这是语言魔术。'],
+      advice: ['自动化可以，但申诉、审计、退出机制要写进章程，而不是写在 FAQ 里。']
+    }
+  },
+  {
+    id: 'community',
+    name: '老白',
+    handle: '老白的开源群',
+    role: '中文开源群群主',
+    bio: '三个两千人群的群主，每天搬运 release note，也负责劝架。',
+    belief: 0.52,
+    lines: {
+      advice: ['群里先别传“维护者跑路”的截图。等基金会和陆原本人回应，再决定要不要备份仓库。'],
+      question: ['有没有人能贴一下治理委员会的投票链接？光看聊天记录不算数。'],
+      amplify: ['要是真能 24 小时有人审 PR，我举双手赞成。但申诉得有人接。'],
+      defend: ['先别急着把陆原说成叛徒。他维护了八年，比谁都想这个项目活下去。']
+    }
+  },
+  {
+    id: 'whistleblower',
+    name: '阿澈',
+    handle: '阿澈提交记录',
+    role: '星图前核心贡献者',
+    bio: '过去半年一直在和 AI 审核器打交道，手里有一份没公开的回放记录，以及三封没有回音的申诉邮件。',
+    belief: 0.2,
+    lines: {
+      leak: [
+        '我是星图前核心贡献者。过去半年，AI 审核器把 37% 的跨模块补丁判成无关改动；治理委员会没有投票就通过了全面接管。回放记录、邮件、聊天截图都在这里。'
+      ],
+      debunk: ['我不是反对自动化。我反对把五个人的审核权，在凌晨两点塞进一行合并提交里。'],
+      question: ['我想问陆原：如果流程可审计，为什么接管方案的投票页从来没有上线？'],
+      advice: ['还在提 PR 的朋友，把自动审核的拒绝理由和自己的补丁一起存档。']
+    }
+  },
+  {
+    id: 'fan',
+    name: '小鹿',
+    handle: '小鹿收藏夹',
+    role: 'GitHub 标星爱好者',
+    bio: '收藏了四千个仓库，提过七个 typo PR，其中五个还没被合。',
+    belief: 0.82,
+    lines: {
+      amplify: ['终于不用在 PR 下面等三个月了！星图这波是真正的开发者体验。'],
+      defend: ['你们先别骂，等 98.2% 的准确率报告出来再说。'],
+      question: ['所以五个核心维护者真的都走了吗？我 star 这个项目就是因为他们啊。'],
+      advice: ['先别急着删 star，等一个正式说明。']
+    }
+  },
+  {
+    id: 'worried',
+    name: '老秦',
+    handle: '老秦接单养家',
+    role: '独立开发者',
+    bio: '靠给星图写插件、做二次开发接单。自动化听起来很远，直到它关掉你的 PR。',
+    belief: 0.38,
+    lines: {
+      question: [
+        '我靠给星图写插件、做二次开发接单。审核换成 AI 以后，改一行文档都要等它的“置信度”？'
+      ],
+      debunk: [
+        '上周我提了一个修复文档死链的 PR，被 AI 以“与核心目标无关”关了。人类维护者三分钟就给我合了。'
+      ],
+      amplify: ['如果申诉真的有人管，响应能从三天变三分钟，我第一个支持。'],
+      advice: ['接单的兄弟们，先备份自己维护的 fork 和客户清单，别等权限一夜变天。']
+    }
+  }
+];
+
 const genericAgents = [
   {
     id: 'insider',
@@ -871,6 +1077,16 @@ const fourDayFrames = {
   meme: { label: '乐子', short: '乐子', desc: '周五的快乐提前来了', color: '#E8A46D' }
 };
 
+const openSourceFrames = {
+  hope: { label: 'AI 守夜人', short: '守夜人', desc: '24 小时响应，维护不再靠爱发电', color: '#F2B35D' },
+  cost: { label: '贡献者毕业', short: '毕业', desc: '五年攒下的 commit 换不来一个审核位', color: '#FF766B' },
+  safety: { label: 'AI 审得明白吗', short: '审得明白吗', desc: '跨模块补丁、ABI 兼容与许可证头', color: '#5FD6C8' },
+  game: { label: '谁的仓库', short: '谁的仓库', desc: '商业公司、基金会与注意力的分配', color: '#F28AB2' },
+  values: { label: '开源属于谁', short: '开源属于谁', desc: '代码是谁写的，又该由谁决定', color: '#B49BFF' },
+  order: { label: '等治理章程', short: '治理章程', desc: 'RFC、投票与贡献者协议', color: '#9CC7F5' },
+  meme: { label: '乐子', short: '乐子', desc: '建议给 AI 维护者发工牌', color: '#E8A46D' }
+};
+
 const genericFrames = {
   hope: { label: '利好叙事', short: '利好', desc: '这事要成了，大家都沾光', color: '#F2B35D' },
   cost: { label: '代价叙事', short: '代价', desc: '谁在为这件事买单', color: '#FF766B' },
@@ -966,11 +1182,39 @@ export const SCENARIOS = {
     },
     agents: fourDayAgents
   },
+  'ai-maintainer': {
+    id: 'ai-maintainer',
+    label: 'AI 维护者',
+    en: 'The AI Maintainer',
+    badge: 'OPEN SOURCE / 04',
+    storyTitle: 'AI 接管了审核',
+    subtitle: '当维护变成一条自动流水线，开源到底属于写代码的人，还是拥有仓库的人？',
+    defaultSignal: '星图开源社区宣布：从下个版本起，所有 PR 和 Issue 都由 AI 维护者接管，五位核心维护者退出日常审核。',
+    detect: /AI\s*维护者|AI\s*接管|星图开源|星图社区|核心维护者|贡献者协议|维护者退出|PR.{0,10}自动.{0,4}(审核|合并)|自动.{0,4}(审核|合并).{0,8}PR/,
+    frames: openSourceFrames,
+    lex: {
+      subject: 'AI 维护者接管星图',
+      claim: '所有 PR 和 Issue 交给 AI 维护者，五位核心维护者退出日常审核',
+      promise: '下个版本起全面切换',
+      beneficiary: '所有等 review 等到长草的贡献者',
+      cost: '五位核心维护者的话语权，以及一批靠项目接单的人',
+      risk: '37% 的跨模块误判记录和没有经过投票的接管方案',
+      evidence: '内部回放记录显示，AI 审核器把 37% 的跨模块补丁误判为“无关改动”，治理委员会却没有投票就通过了接管方案',
+      evidenceShort: '37% 的跨模块误判记录',
+      questionLine: '贡献者协议允许吗？37% 的误判谁负责？五个人为什么突然退出',
+      orderLine: '维护者变更、仓库权限和贡献者协议修改都必须经过治理委员会表决',
+      demoLine: 'AI 在 11 秒内处理了 200 个历史 PR，其中 6 个被人类复核出会破坏兼容性',
+      memeLine: '建议给 AI 维护者配一个不会点 Merge 的实习生',
+      authority: '开源基金会治理委员会',
+      tag: '#星图AI维护者#'
+    },
+    agents: openSourceAgents
+  },
   generic: {
     id: 'generic',
     label: '自定义漂流瓶',
     en: 'Message in a Bottle',
-    badge: 'OPEN / 04',
+    badge: 'OPEN / 05',
     storyTitle: '任何一句话，都可以被丢进湾里',
     subtitle: '没有预设剧本。你负责扔，十二位居民负责把它传成另一个样子。',
     defaultSignal: '一位匿名网友宣布：下个月起，每个工作日只需在线六小时，其余时间完全属于自己。',
@@ -1009,14 +1253,14 @@ export function resolveScenario(signal, requested = 'auto') {
     return SCENARIOS[requested];
   }
   if (!text) return SCENARIOS['memory-shot'];
-  for (const id of ['memory-shot', 'autopods', 'four-day']) {
+  for (const id of ['memory-shot', 'autopods', 'four-day', 'ai-maintainer']) {
     if (SCENARIOS[id].detect.test(text)) return SCENARIOS[id];
   }
   return SCENARIOS.generic;
 }
 
 export function scenarioSummaries() {
-  return ['memory-shot', 'autopods', 'four-day'].map((id) => {
+  return ['memory-shot', 'autopods', 'four-day', 'ai-maintainer'].map((id) => {
     const s = SCENARIOS[id];
     return {
       id: s.id,

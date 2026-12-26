@@ -28,14 +28,14 @@ test('health, config and static routes behave as documented', async (t) => {
 
   const health = await fetch(`${base}/api/health`).then((r) => r.json());
   assert.equal(health.ok, true);
-  assert.equal(health.version, '0.1.0');
+  assert.equal(health.version, '0.2.0');
   assert.equal(health.llm.available, false);
   assert.equal(JSON.stringify(health).includes('MURMURBAY_LLM_API_KEY'), false);
 
   const config = await fetch(`${base}/api/config`).then((r) => r.json());
   assert.equal(config.ok, true);
-  assert.equal(config.scenarios.length, 3);
-  assert.deepEqual(config.scenarios.map((item) => item.id), ['memory-shot', 'autopods', 'four-day']);
+  assert.equal(config.scenarios.length, 4);
+  assert.deepEqual(config.scenarios.map((item) => item.id), ['memory-shot', 'autopods', 'four-day', 'ai-maintainer']);
   assert.equal(config.interventions.length, 6);
   assert.equal(config.limits.maxSignalLength, 280);
   assert.equal(config.limits.minDays, 3);
@@ -101,7 +101,7 @@ test('POST /api/simulate runs the same engine as the CLI', async (t) => {
   assert.equal(data.run.posts.length, 66);
   assert.equal(data.run.llm.status, 'offline');
   assert.equal(data.run.llm.requested, false);
-  assert.equal(data.run.id, 'mb-ef90685a');
+  assert.equal(data.run.id, 'mb-18c270dc');
 
   const withStone = await postJSON(base, '/api/simulate', {
     seed: 7,

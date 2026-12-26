@@ -34,7 +34,7 @@ function tempDir() {
 test('--version and --help work', () => {
   const version = runCLI(['--version']);
   assert.equal(version.status, 0);
-  assert.equal(version.stdout.trim(), '0.1.0');
+  assert.equal(version.stdout.trim(), '0.2.0');
 
   const help = runCLI(['--help']);
   assert.equal(help.status, 0);
@@ -132,5 +132,26 @@ test('bad arguments fail with a readable message and non-zero exit', () => {
     const result = runCLI(args);
     assert.equal(result.status, 1, `args: ${args.join(' ')}`);
     assert.match(result.stderr, /错误：/);
+  }
+});
+
+test('--scan prints a parallel-universe verdict distribution around the current seed', () => {
+  const result = runCLI(['--seed', '42', '--scan', '24']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /平行湾宇宙 · seed 31–54 · 24 条时间线/);
+  assert.match(result.stdout, /回旋镖/);
+  assert.match(result.stdout, /罗生门/);
+  assert.match(result.stdout, /退潮/);
+  assert.match(result.stdout, /\*#42/);
+  assert.match(result.stdout, /平均潮位/);
+
+  const small = runCLI(['--seed', '7', '--scan', '4', '--quiet']);
+  assert.equal(small.status, 0, small.stderr);
+  assert.equal(small.stdout.trim(), '', 'quiet suppresses scan output too');
+
+  for (const bad of ['3', '101', 'nope']) {
+    const invalid = runCLI(['--scan', bad, '--quiet']);
+    assert.equal(invalid.status, 1);
+    assert.match(invalid.stderr, /--scan/);
   }
 });

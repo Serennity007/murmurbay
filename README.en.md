@@ -28,11 +28,12 @@ Requires Node.js 20+. There is no `npm install`.
 
 ## What you get
 
-- **One sentence in, a storm out.** Curated packs for a biotech miracle shot, autonomous delivery replacing 3,000 riders, and a four-day workweek pilot — plus a generic pack for any sentence.
+- **One sentence in, a storm out.** Curated packs for a biotech miracle shot, autonomous delivery replacing 3,000 riders, a four-day workweek pilot, and an open-source community handing review over to an AI maintainer — plus a generic pack for any sentence.
 - **12 distinct residents.** Founder, investigative reporter, clinician, streamer, regulator, ex-employee whistleblower, short-seller, community group owner, ethicist, meme editor, true believer and a patient's family member. Each has a voice, a trust network, influence, credulity, susceptibility and stakes.
 - **A daily loop, not a script.** Attention decays and gets pushed back up by posts. Beliefs move toward trusted neighbors, resist change through motivated reasoning, and respond differently to rumours, evidence, demos and official decisions.
 - **Six verdicts.** Rashomon, Boomerang, Ebb Tide, High Tide, Grey Harbour and Fizzle.
 - **Counterfactual stones.** Keep the sentence, residents and seed fixed; drop one event on Day 2 and compare both timelines metric by metric.
+- **Parallel Bays.** Scan 24 neighbouring seeds centred on the current one, see how the verdict splits, and click any tile to jump into that complete timeline.
 - **Portable reports.** Copy Markdown, download a self-contained HTML field report, or run the CLI for `.html` and `.json` exports.
 - **Reproducible by seed.** No `Math.random()` or `Date.now()` in the engine. Same input + seed = identical run.
 - **Zero runtime dependencies.** The browser imports the same ES modules as the Node engine, so the GitHub Pages demo runs the whole simulation client-side.
@@ -45,6 +46,7 @@ Open [serennity007.github.io/murmurbay](https://serennity007.github.io/murmurbay
 - Use the day controls / tide rail (or `←` `→` outside inputs) to scrub through days; `Space` plays or pauses.
 - Click a turning-point card to jump back to that day and speaker.
 - In the "drop another stone" panel, change one event on Day 2 and inspect the diff against the original timeline.
+- Scroll to **Parallel Bays** to see 24 nearby seeds; click a tile (for example #41) to load that timeline and recentre the scan.
 - Copy the Markdown report or download Markdown / standalone HTML.
 
 ### Default case — seed 42
@@ -73,6 +75,28 @@ On seed 10 with official backing, the whistleblower never leaks: early authority
 
 ![Counterfactual comparison](assets/screenshot-counterfactual.png)
 
+### Parallel Bays: 24 lives for one sentence
+
+With seed #42 active, the UI scans seeds #31–#54 while holding the prompt, scenario, days and Day-2 stone fixed. For the default Memory Shot prompt:
+
+| Verdict | Timelines | Share |
+| --- | ---: | ---: |
+| Boomerang | 9 | 37.5% |
+| Rashomon | 8 | 33.3% |
+| Ebb Tide | 7 | 29.2% |
+
+Across those 24 timelines, average storm is 70.9 and average belief is 0.309. Click any tile to jump into that timeline; the scan then recentres around it. The CLI prints the same distribution with `--scan 24`.
+
+![Parallel Bays](assets/screenshot-parallel.png)
+
+### The fourth pack: The AI Maintainer
+
+*"StarChart Open Source Community announces: starting next release, an AI maintainer takes over all PRs and issues; five core maintainers step back from daily review."*
+
+Whistleblower 阿澈 leaks an internal replay showing 37% of cross-module patches were misclassified; founder 陆原 answers with a live demo of 200 historical PRs processed in 11 seconds; the foundation only opens a governance review days later. Seed 42 ends in **Ebb Tide** (1 believe / 1 unsure / 10 doubt, storm 69, mean belief 0.241). Seed 7 becomes **Rashomon**. Every company, project, person and metric is fictional.
+
+![The AI Maintainer pack](assets/screenshot-ai-maintainer.png)
+
 ## CLI
 
 ```bash
@@ -84,6 +108,9 @@ node bin/murmurbay.js "StarDust Bio announces: one shot makes memory ten years y
 node bin/murmurbay.js --scenario four-day --seed 10 --intervention official_backing \
   --out report.html --json run.json
 
+# Scan 24 neighbouring seeds and print the verdict distribution
+node bin/murmurbay.js --seed 42 --scan 24
+
 # Optional LLM voicing (configure env first, see below)
 node bin/murmurbay.js --llm --out report.html
 
@@ -92,7 +119,7 @@ npm link
 murmurbay --help
 ```
 
-Options: `--scenario auto|memory-shot|autopods|four-day|generic`, `--days 3..10`, `--seed <int>`, `--intervention none|leak|regulator_probe|official_backing|live_demo|throttle`, `--llm`, `--out <file.html>`, `--json <file.json>`, `--open`, `--quiet`, `--no-color`.
+Options: `--scenario auto|memory-shot|autopods|four-day|ai-maintainer|generic`, `--days 3..10`, `--seed <int>`, `--intervention none|leak|regulator_probe|official_backing|live_demo|throttle`, `--scan 4..100`, `--llm`, `--out <file.html>`, `--json <file.json>`, `--open`, `--quiet`, `--no-color`.
 
 The CLI prints a terminal verdict with final tide, camp counts, daily headlines, a sparkline and the three loudest moments.
 
@@ -153,12 +180,12 @@ Read the Chinese README or [`src/engine.js`](src/engine.js) / [`src/narratives.j
 ## Tests
 
 ```bash
-npm test        # 32 tests: engine / report / LLM / HTTP / CLI
+npm test        # 35 tests: engine / report / LLM / HTTP / CLI
 npm run check   # syntax + tests
 npm run smoke   # default run + self-contained report assertion
 ```
 
-Coverage includes determinism, invariants, the 4×6 scenario/intervention matrix, verdict variety across seeds, XSS escaping in reports, path-traversal and payload limits on the HTTP server, mock LLM enrichment/fallback, and CLI exports. The interactive UI was separately exercised in real Chrome at 1440×1100 and 390×844.
+Coverage includes determinism, invariants, the 5×6 scenario/intervention matrix, the AI Maintainer pack's seeded arc, verdict variety across seeds, seed-scan centring and aggregation, XSS escaping in reports, path-traversal and payload limits on the HTTP server, mock LLM enrichment/fallback, and CLI exports. The interactive UI was separately exercised in real Chrome at 1440×1100 and 390×844, including the Parallel Bays grid on desktop and mobile.
 
 ## Scope and honesty
 
